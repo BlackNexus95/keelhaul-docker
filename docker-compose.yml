@@ -40,13 +40,14 @@ services:
       dockerfile: Dockerfile
     container_name: radio-liquidsoap
     restart: unless-stopped
-    user: "${PUID:-1000}:${PGID:-1000}"
     security_opt:
       - no-new-privileges:true
     depends_on:
       icecast:
         condition: service_healthy
     environment:
+      PUID: ${PUID:-1000}
+      PGID: ${PGID:-1000}
       ICECAST_HOST: icecast
       ICECAST_PORT: 8000
       ICECAST_SOURCE_PASSWORD: ${ICECAST_SOURCE_PASSWORD:-VervangDitMetSterkSourceWachtwoord123!}

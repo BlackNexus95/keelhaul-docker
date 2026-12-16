@@ -3,9 +3,12 @@
 # =============================================================================
 
 # Logging naar stdout (voor 'docker compose logs') én logbestand
+log_to_file = environment.get(default="true", "LOG_TO_FILE") == "true"
 settings.log.stdout.set(true)
-settings.log.file.set(true)
-settings.log.file.path.set("/var/log/liquidsoap/radio.log")
+settings.log.file.set(log_to_file)
+if log_to_file then
+  settings.log.file.path.set("/var/log/liquidsoap/radio.log")
+end
 settings.log.level.set(3)
 
 # Harbor (live DJ-ingang) luistert op alle container-interfaces
