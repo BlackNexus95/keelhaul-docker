@@ -1,0 +1,17 @@
+# Geheime configuratie (nooit committen!)
+.env
+
+# Lokale muziekbestanden
+music/*
+!music/.gitkeep
+
+# Logbestanden
+logs/icecast/*
+!logs/icecast/.gitkeep
+logs/liquidsoap/*
+!logs/liquidsoap/.gitkeep
+
+# OS & editor bestanden
+.DS_Store
+Thumbs.db
+*.swp
