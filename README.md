@@ -10,7 +10,7 @@ Lichtgewicht, zelf-gehoste internetradiozender op basis van **Icecast2** en **Li
 - **Multi-bitrate mountpoints:**
   - `/stream` — 320 kbps MP3
   - `/stream-low` — 128 kbps MP3
-- **Veilig & Proxy-ready:** Alle wachtwoorden via `.env`, Icecast standaard gebonden aan `127.0.0.1:8000` voor een reverse proxy (Nginx Proxy Manager, Caddy of Traefik) met SSL/HTTPS.
+- **Veilig & Proxy-ready:** Alle wachtwoorden via `.env`, Icecast gebonden op host-poort `8000` (configureerbaar via `ICECAST_PORT`) voor directe LAN-toegang of een reverse proxy (Nginx Proxy Manager, Caddy of Traefik) met SSL/HTTPS.
 
 ## Snel starten (Deployment)
 

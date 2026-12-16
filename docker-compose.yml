@@ -15,9 +15,8 @@ services:
       ICECAST_ADMIN_USER: ${ICECAST_ADMIN_USER:-admin}
       ICECAST_ADMIN_PASSWORD: ${ICECAST_ADMIN_PASSWORD:-VervangDitMetSterkAdminWachtwoord123!}
     ports:
-      # Alleen lokaal gebonden zodat een reverse proxy (Nginx/Caddy/Traefik) SSL afhandelt.
-      # Voor direct testen over je LAN zonder proxy: wijzig naar "${ICECAST_PORT:-8000}:8000"
-      - "127.0.0.1:${ICECAST_PORT:-8000}:8000"
+      # Gebonden op de host-poort (bereikbaar via host-IP voor LAN en reverse proxy)
+      - "${ICECAST_PORT:-8000}:8000"
     volumes:
       - ${LOGS_DIR:-./logs}/icecast:/var/log/icecast
     networks:
