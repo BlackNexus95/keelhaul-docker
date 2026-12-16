@@ -22,7 +22,6 @@ services:
       - ${LOGS_DIR:-./logs}/icecast:/var/log/icecast
     networks:
       - radio-net
-      - proxy-net
     healthcheck:
       test: ["CMD", "curl", "-fsS", "http://localhost:8000/status-json.xsl"]
       interval: 15s
@@ -76,6 +75,3 @@ services:
 networks:
   radio-net:
     driver: bridge
-  proxy-net:
-    name: ${PROXY_NETWORK:-proxy}
-    external: true
