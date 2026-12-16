@@ -44,9 +44,10 @@ docker compose up -d --build
 3. Maak een nieuwe **Git Stack** aan (bijv. `keelhaul-radio`):
    - **Compose Path:** `docker-compose.yml`
    - **Build images on deploy (`--build`):** **Aanzetten** (nodig om de Icecast- en Liquidsoap-images te bouwen)
-4. Voeg onder **Environment Variables** de variabelen uit `.env.example` toe met je eigen sterke wachtwoorden én absolute host-paden:
+4. Voeg onder **Environment Variables** de variabelen uit `.env.example` toe met je eigen sterke wachtwoorden, absolute host-paden én het Docker-netwerk van je reverse proxy:
    - `MUSIC_DIR=/srv/keelhaul/music`
    - `LOGS_DIR=/srv/keelhaul/logs`
+   - `PROXY_NETWORK=<naam-van-je-npm-netwerk>` (bijv. `proxy` of `nginx-proxy-manager_default`)
 5. Klik op **Deploy**.
 
 ## Status controleren & Testen
@@ -77,7 +78,30 @@ Streams testen (lokaal of via SSH-tunnel `ssh -L 8000:127.0.0.1:8000 user@server
 | **Gebruikersnaam** | `source` |
 | **Wachtwoord** | Waarde van `LIVE_DJ_PASSWORD` uit `.env` |
 
-## Reverse Proxy & SSL (Nginx / Nginx Proxy Manager)
+## Reverse Proxy & SSL
+
+### Nginx Proxy Manager (Docker op dezelfde host)
+
+1. Zorg dat `PROXY_NETWORK` staat op hetzelfde Docker-netwerk als je Nginx Proxy Manager-container.
+2. Maak in Nginx Proxy Manager een nieuwe **Proxy Host** aan:
+   - **Domain Names:** jouw domeinnaam (gelijk aan `ICECAST_HOSTNAME`)
+   - **Scheme:** `http`
+   - **Forward Hostname / IP:** `radio-icecast`
+   - **Forward Port:** `8000`
+   - **SSL:** Let's Encrypt-certificaat aanvragen + **Force SSL**
+3. Voeg onder het tabblad **Advanced** dit toe om proxy buffering uit te schakelen en `/admin` af te schermen:
+
+```nginx
+proxy_buffering off;
+proxy_request_buffering off;
+proxy_http_version 1.1;
+
+location /admin {
+    deny all;
+}
+```
+
+### Nginx (handmatige configuratie op dezelfde host)
 
 Schakel **proxy buffering** uit zodat audio realtime wordt doorgestuurd en scherm `/admin` extern af:
 
