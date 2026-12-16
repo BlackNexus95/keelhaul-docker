@@ -31,6 +31,24 @@ chown -R $(id -u):$(id -g) music logs/liquidsoap
 docker compose up -d --build
 ```
 
+## Deployen met Dockhand (Git Stack)
+
+1. Maak op je Docker-host de persistente mappen aan en zet de rechten goed:
+   ```bash
+   sudo mkdir -p /srv/keelhaul/{music,logs/icecast,logs/liquidsoap}
+   sudo chown -R 1000:1000 /srv/keelhaul/music /srv/keelhaul/logs/liquidsoap
+   ```
+2. Voeg in **Dockhand** onder **Git -> Repositories** deze repository toe:
+   - **URL:** `https://github.com/BlackNexus95/keelhaul-docker.git`
+   - **Branch:** `main`
+3. Maak een nieuwe **Git Stack** aan (bijv. `keelhaul-radio`):
+   - **Compose Path:** `docker-compose.yml`
+   - **Build images on deploy (`--build`):** **Aanzetten** (nodig om de Icecast- en Liquidsoap-images te bouwen)
+4. Voeg onder **Environment Variables** de variabelen uit `.env.example` toe met je eigen sterke wachtwoorden én absolute host-paden:
+   - `MUSIC_DIR=/srv/keelhaul/music`
+   - `LOGS_DIR=/srv/keelhaul/logs`
+5. Klik op **Deploy**.
+
 ## Status controleren & Testen
 
 ```bash

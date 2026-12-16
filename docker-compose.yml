@@ -7,15 +7,19 @@ services:
     restart: unless-stopped
     security_opt:
       - no-new-privileges:true
-    env_file:
-      - .env
+    environment:
+      ICECAST_HOSTNAME: ${ICECAST_HOSTNAME:-radio.jouwdomein.nl}
+      ICECAST_MAX_CLIENTS: ${ICECAST_MAX_CLIENTS:-250}
+      ICECAST_SOURCE_PASSWORD: ${ICECAST_SOURCE_PASSWORD:-VervangDitMetSterkSourceWachtwoord123!}
+      ICECAST_RELAY_PASSWORD: ${ICECAST_RELAY_PASSWORD:-VervangDitMetSterkRelayWachtwoord123!}
+      ICECAST_ADMIN_USER: ${ICECAST_ADMIN_USER:-admin}
+      ICECAST_ADMIN_PASSWORD: ${ICECAST_ADMIN_PASSWORD:-VervangDitMetSterkAdminWachtwoord123!}
     ports:
       # Alleen lokaal gebonden zodat een reverse proxy (Nginx/Caddy/Traefik) SSL afhandelt.
-      # Voor direct testen over je LAN zonder proxy: wijzig tijdelijk naar "${ICECAST_PORT:-8000}:8000"
+      # Voor direct testen over je LAN zonder proxy: wijzig naar "${ICECAST_PORT:-8000}:8000"
       - "127.0.0.1:${ICECAST_PORT:-8000}:8000"
     volumes:
-      - ./icecast/icecast.xml.template:/etc/icecast/icecast.xml.template:ro
-      - ./logs/icecast:/var/log/icecast
+      - ${LOGS_DIR:-./logs}/icecast:/var/log/icecast
     networks:
       - radio-net
     healthcheck:
@@ -31,7 +35,9 @@ services:
         max-file: "3"
 
   liquidsoap:
-    image: savonet/liquidsoap:v2.2.5
+    build:
+      context: ./liquidsoap
+      dockerfile: Dockerfile
     container_name: radio-liquidsoap
     restart: unless-stopped
     user: "${PUID:-1000}:${PGID:-1000}"
@@ -40,18 +46,22 @@ services:
     depends_on:
       icecast:
         condition: service_healthy
-    env_file:
-      - .env
     environment:
       ICECAST_HOST: icecast
       ICECAST_PORT: 8000
+      ICECAST_SOURCE_PASSWORD: ${ICECAST_SOURCE_PASSWORD:-VervangDitMetSterkSourceWachtwoord123!}
+      LIVE_DJ_PASSWORD: ${LIVE_DJ_PASSWORD:-VervangDitMetSterkDjWachtwoord123!}
+      LIVE_DJ_PORT: 8005
+      STATION_NAME: ${STATION_NAME:-Mijn Internetradio}
+      STATION_DESCRIPTION: ${STATION_DESCRIPTION:-24/7 Non-stop AutoDJ en Live DJ-sets}
+      STATION_GENRE: ${STATION_GENRE:-Electronic, Rock, Pop}
+      STATION_URL: ${STATION_URL:-https://radio.jouwdomein.nl}
     ports:
       # Live DJ-input (Icecast-protocol voor BUTT, Mixxx, VirtualDJ)
       - "${LIVE_DJ_PORT:-8005}:8005"
     volumes:
-      - ./liquidsoap/radio.liq:/etc/liquidsoap/radio.liq:ro
-      - ./music:/music:ro
-      - ./logs/liquidsoap:/var/log/liquidsoap
+      - ${MUSIC_DIR:-./music}:/music:ro
+      - ${LOGS_DIR:-./logs}/liquidsoap:/var/log/liquidsoap
     command: ["/etc/liquidsoap/radio.liq"]
     networks:
       - radio-net
